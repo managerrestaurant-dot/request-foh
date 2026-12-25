@@ -6,7 +6,7 @@
 <script>
 var API='https://script.google.com/macros/s/AKfycbz-xm-YO0mjsEQI85B_lCiQCEg2OKE94ngcWSPQMS0lCyxrzs8gESdAde5Sv_P3q13Vfw/exec';
 window.google={script:{get run(){var ok=function(){},bad=function(){},h={withSuccessHandler:function(f){ok=f;return h},withFailureHandler:function(f){bad=f;return h}};
-['getStart','getDept','submitRequest','leaderWeek','leaderSet','leaderAdd'].forEach(function(n){h[n]=function(){
+['getStart','getDept','submitRequest','leaderWeek','leaderSet','leaderAdd','leaderStaff'].forEach(function(n){h[n]=function(){
 fetch(API,{method:'POST',body:JSON.stringify({fn:n,args:[].slice.call(arguments)})}).then(function(r){return r.json()}).then(function(r){if(!r.ok)throw 0;return r.data}).then(ok,bad)}});return h}}};
 </script>
 <style>
@@ -50,6 +50,11 @@ a{color:#17632b}
 .date[aria-pressed=true]{background:#1f5c36;border-color:#1f5c36;color:#fff}.date[aria-pressed=true] small{color:#fff}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 6px;font-size:13px}
 .k{display:inline-block;width:14px;height:14px;border:1px solid;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.note{min-height:1.4em;margin-top:8px;font-weight:600}
+.mine .person{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0}
+.person span{min-width:0;overflow-wrap:anywhere}
+.del{flex:none;min-height:44px;padding:6px 14px;border:1px solid #a01c10;border-radius:10px;background:#fff;color:#a01c10;font:inherit;font-weight:600}
+.del:disabled{opacity:.5}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
 .tabs button{min-height:46px;border:1px solid #8c978f;border-radius:10px;background:#fff;font:inherit;font-weight:700;color:inherit}
 .tabs button[aria-pressed=true]{background:#1d2a22;border-color:#1d2a22;color:#fff}
@@ -109,6 +114,15 @@ a{color:#17632b}
 <label for="L_uType">Request</label><select id="L_uType"></select>
 <label for="L_uReason">Alasan</label><textarea id="L_uReason" maxlength="480"></textarea>
 <button type="button" class="send" id="L_uSend">Simpan request urgent</button><div class="warn" id="L_uMsg" role="status"></div>
+</details>
+<details><summary>Kelola staff</summary>
+<p>Tambah staff baru, atau hapus yang sudah tidak kerja. Daftar nama di halaman Staff langsung berubah.</p>
+<label for="L_sDept">Department</label><select id="L_sDept"><option value="">Pilih department</option><option>CASHIER</option><option>HOSTESS</option><option>SERVER</option></select>
+<div id="L_sBox" hidden>
+<label for="L_sName">Nama staff baru</label><input id="L_sName" maxlength="60" autocomplete="off" placeholder="Nama lengkap">
+<button type="button" class="send" id="L_sAdd">Tambah staff</button>
+<div class="note" id="L_sMsg" role="status"></div>
+<h3 id="L_sCount"></h3><ul class="mine" id="L_sList"></ul></div>
 </details></div>
 </div>
 </main><script>
@@ -158,6 +172,7 @@ $('send').onclick=function(){var r={dept:$('dept').value,name:$('name').value,ty
 if(!r.dates.length)return say(['Pilih tanggal dulu.']);if(!r.type)return say(['Pilih jenis request dulu.']);if(r.reason.length<3)return say(['Tulis alasan yang jelas.']);
 busy(true);say([]);run('submitRequest',[r],function(a){busy(false);if(a.error)return say([a.error]);
 say(a.results.map(function(x){return hari(x.date)+': '+(x.ok?'terkirim, tunggu approval':'GAGAL, '+x.why)}));picked=[];if(a.results.some(function(x){return x.ok})){$('reason').value='';$('type').value=''}load()})};
+function staffForm(){picked=[];$('dept').value='';$('dept').onchange()}
 function view(l){$('leaderView').hidden=!l;$('staffView').hidden=l;$('tabStaff').setAttribute('aria-pressed',!l);$('tabLeader').setAttribute('aria-pressed',l);
 if(l){if(!$('L_login').hidden)$('L_pin').focus()}else if(S)load()}
 $('tabStaff').onclick=function(){view(false)};$('tabLeader').onclick=function(){view(true)};
@@ -173,7 +188,7 @@ function say(t){$('msg').textContent=t;$('msg').hidden=!t}
 function run(fn,args,ok,bad){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(){bad('Gagal terhubung. Cek internet, lalu coba lagi.')});r[fn].apply(r,args)}
 function fill(sel,first,list){sel.textContent='';var o=el('option',first);o.value='';sel.appendChild(o);list.forEach(function(n){sel.appendChild(el('option',n))})}
 function load(){var k=++tok;say('Memuat...');$('enter').disabled=true;run('leaderWeek',[P,W],function(r){if(k!==tok)return;$('enter').disabled=false;
-if(r.error){say(r.error);return}say('');var first=!D;D=r;W=r.monday;$('login').hidden=true;$('app').hidden=false;if(first)fill($('uType'),'Pilih request',r.types);draw()},function(t){if(k!==tok)return;$('enter').disabled=false;say(t)})}
+if(r.error){say(r.error);return}say('');var first=!D;D=r;W=r.monday;$('login').hidden=true;$('app').hidden=false;if(first)fill($('uType'),'Pilih request',r.types);draw();staff()},function(t){if(k!==tok)return;$('enter').disabled=false;say(t)})}
 function sum(){var f=$('dept').value,n=D.items.filter(function(i){return (!f||i.dept===f)});var p=n.filter(function(i){return i.status==='PENDING'}).length;$('sum').textContent=n.length?n.length+' request, '+p+' belum diputuskan.':'Belum ada request minggu ini.'}
 function draw(){var f=$('dept').value,L=$('list');L.textContent='';$('week').textContent=tgl(W)+' - '+tgl(add(W,6));sum();
 for(var i=0;i<7;i++)(function(d){var day=D.items.filter(function(x){return x.date===d});var show=day.filter(function(x){return !f||x.dept===f});if(!show.length)return;
@@ -194,6 +209,15 @@ var k=el('button','Simpan note','plain');k.type='button';k.hidden=true;n.oninput
 paint();a.appendChild(y);a.appendChild(z);b.appendChild(k);b.appendChild(a);b.appendChild(m);return b}
 $('login').onsubmit=function(e){e.preventDefault();P=$('pin').value.trim();if(!P)return say('Isi PIN dulu.');load()};
 $('prev').onclick=function(){W=add(W,-7);load()};$('next').onclick=function(){W=add(W,7);load()};$('refresh').onclick=load;$('dept').onchange=draw;
+function staff(){var d=$('sDept').value,u=$('sList');$('sBox').hidden=!d;u.textContent='';if(!d)return;var a=D.names[d];$('sCount').textContent=d+': '+a.length+' staff';
+a.forEach(function(n){var li=el('li',null,'person'),b=el('button','Hapus','del'),t=0;li.appendChild(el('span',n));b.type='button';b.setAttribute('aria-label','Hapus '+n);
+b.onclick=function(){if(!t){b.textContent='Yakin hapus?';b.setAttribute('aria-label','Yakin hapus '+n+'?');t=setTimeout(function(){t=0;b.textContent='Hapus';b.setAttribute('aria-label','Hapus '+n)},5000);return}clearTimeout(t);change('remove',n)};li.appendChild(b);u.appendChild(li)})}
+function change(act,n){var d=$('sDept').value,all=$('sBox').querySelectorAll('button');function lock(v){[].forEach.call(all,function(b){b.disabled=v})}lock(true);$('sMsg').textContent='Menyimpan...';
+run('leaderStaff',[P,act,d,n],function(r){if(r.error){lock(false);$('sMsg').textContent=r.error;return}
+D.names=r.names;if(S)S.names=r.names;$('sAdd').disabled=false;staff();if($('uDept').value)$('uDept').onchange();staffForm();
+if(act==='add')$('sName').value='';$('sMsg').textContent=act==='add'?n+' sudah ditambahkan.':n+' sudah dihapus.'+(r.upcoming?' Masih ada '+r.upcoming+' request mendatang atas nama ini. Tap Not approve kalau slotnya mau dibuka lagi.':'')},function(t){lock(false);$('sMsg').textContent=t})}
+$('sDept').onchange=function(){$('sMsg').textContent='';staff()};
+$('sAdd').onclick=function(){var n=$('sName').value.replace(/ +/g,' ').trim();if(n.length<2){$('sMsg').textContent='Tulis nama lengkap dulu.';return}change('add',n)};
 $('uDept').onchange=function(){fill($('uName'),'Pilih nama',D.names[$('uDept').value]||[])};
 $('uSend').onclick=function(){var b=$('uSend');b.disabled=true;$('uMsg').textContent='Menyimpan...';function end(t){b.disabled=false;$('uMsg').textContent=t}
 var d=$('uDate').value;run('leaderAdd',[P,{dept:$('uDept').value,name:$('uName').value,date:d,type:$('uType').value,reason:$('uReason').value}],function(r){if(r.error)return end(r.error);end('Tersimpan. Approve di daftar minggu itu.');$('uReason').value='';var x=utc(d);W=add(d,-((x.getUTCDay()||7)-1));load()},end)};
