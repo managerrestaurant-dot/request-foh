@@ -350,14 +350,20 @@ if(isOff(a)&&T[b])return T[b][0]>=14?0:T[b][0]>=13?25:T[b][0]>=12?45:T[b][0]>=11
 if(isOff(b)&&T[a])return T[a][0]<9?0:T[a][0]<10?15:T[a][0]<11?25:T[a][0]<12?40:T[a][0]<13?55:75;
 if(T[a]&&T[b]){if(jump(a,b))return 220;return T[b][0]>T[a][0]?170+T[b][0]-T[a][0]:0}return 0}
 // people: [{name,prev:[],next:[],cur:[7],fix:[7 bool],wish:[7]}]; target: {code:[min,max]}; stay: cost of changing a movable cell.
-// People short of the minimum cost most, middle shifts a little less; above the maximum is next.
-function cover(c,x,t){var lo=t?t[0]:0,hi=t?t[1]:0;return x<lo?(grp(c)==='MIDDLE'?85:110)*(lo-x)*(lo-x):x>hi?60*(x-hi)*(x-hi):(x-lo)*(x-lo)}
+// People short of the minimum cost most, middle shifts a little less; above the maximum is avoided almost always.
+// A shift with minimum 0 costs extra, so spare people fill the shifts that need someone (M11) before it (M9).
+function cover(c,x,t){var lo=t?t[0]:0,hi=t?t[1]:0;return x<lo?(grp(c)==='MIDDLE'?85:110)*(lo-x)*(lo-x):x>hi?200*(x-hi)*(x-hi)+(lo?0:40):(x-lo)*(x-lo)+(lo||!x?0:40)}
 function plan(people,target,stay,ms){
 var codes=ORD.filter(function(c){return target[c]&&target[c][1]>0}).concat(['OFF']),NC=codes.length,t0=Date.now();
 function streak0(p){var n=0;for(var i=p.prev.length-1;i>=0;i--){var c=p.prev[i];if(!c||isOff(c))break;n++}return n}
 function price(c,k){return cover(c,k+1,target[c])-cover(c,k,target[c])}
 var P=people.map(function(p){var off=p.cur.filter(function(c,i){return p.fix[i]&&isOff(c)}).length,own=p.cur.some(function(c,i){return p.fix[i]&&/^OFF/.test(c)}),gone=p.cur.some(function(c){return c==='RESIGNED'}),open=p.fix.filter(function(f){return !f}).length;
 return {p:p,s0:streak0(p),need:!own&&!gone&&off<4&&open>=4?1:0,last:p.prev.length?p.prev[p.prev.length-1]:'',nx:p.next[0]||''}});
+// Looking ahead: Monday's evening shifts can only go to people who had Sunday off or worked Sunday evening and still have a working day left.
+var eve=0;codes.forEach(function(c){if(grp(c)==='SORE')eve+=target[c][0]});
+function fresh(q,c,s){return q.nx?(grp(q.nx)==='SORE'?1:0):isOff(c)||(grp(c)==='SORE'&&s<6)?1:0}
+function ready(i,r){var s=P[i].s0;r.forEach(function(c){s=!c?s:isOff(c)?0:s+1});return fresh(P[i],r[6],s)}
+function count(cnt,i,r,n){for(var d=0;d<7;d++)if(T[r[d]])cnt[d][r[d]]=(cnt[d][r[d]]||0)+n;cnt[7]+=n*ready(i,r)}
 var SC={};function stp(a,b){var r=SC[a]||(SC[a]={});return r[b]===undefined?(r[b]=step(a,b)):r[b]}
 function solve(q,cnt,noise){
 // State: shift of the day, working streak (0-9), weekly off used. Kept in flat arrays for speed.
@@ -368,14 +374,14 @@ for(i=0;i<po.length;i++){var sc=stp(po[i],c)+base;for(k=0;k<20;k++){var f=pf[i*2
 var ns=!c?s:off?0:s+1,cost=f+sc;if(ns>6&&!fx)cost+=420;if(off&&!fx&&s<4&&s>0)cost+=9*(4-s);
 var nk=o*20+(ns>9?9:ns)*2+u;if(cost<nf[nk]){nf[nk]=cost;bk[nk]=i*20+k}}}}
 pf=nf;po=opts;all.push(opts);back.push(bk)}
-var best=0,bc=Infinity;for(i=0;i<po.length;i++)for(k=0;k<20;k++){var f=pf[i*20+k];if(f===Infinity)continue;var c=f+stp(po[i],q.nx)+(q.need&&!(k&1)?900:0);
+var best=0,bc=Infinity;for(i=0;i<po.length;i++)for(k=0;k<20;k++){var f=pf[i*20+k];if(f===Infinity)continue;var c=f+stp(po[i],q.nx)+(q.need&&!(k&1)?900:0)+(cnt[7]<eve&&!fresh(q,po[i],k>>1)?90:0);
 // Known days after this week also count towards the six working days.
 s=k>>1;for(var n=0;n<p.next.length&&p.next[n]&&!isOff(p.next[n]);n++){s++;if(s>6)c+=420}if(c<bc){bc=c;best=i*20+k}}
 var out=[];for(d=6;d>=0;d--){out.unshift(all[d][Math.floor(best/20)]);best=back[d][best]}return {row:out,cost:bc}}
-function tally(rows){var c=[];for(var d=0;d<7;d++){c.push({});rows.forEach(function(r){if(T[r[d]])c[d][r[d]]=(c[d][r[d]]||0)+1})}return c}
-function total(rows){var c=tally(rows),x=0;c.forEach(function(m){codes.forEach(function(k){if(k==='OFF')return;x+=cover(k,m[k]||0,target[k])})});
+function tally(rows){var c=[{},{},{},{},{},{},{},0];rows.forEach(function(r,i){count(c,i,r,1)});return c}
+function total(rows){var c=tally(rows),x=90*Math.max(0,eve-c.pop());c.forEach(function(m){codes.forEach(function(k){if(k==='OFF')return;x+=cover(k,m[k]||0,target[k])})});
 rows.forEach(function(r,i){var q=P[i],p=q.p,l=q.last,s=q.s0,u=0;r.forEach(function(c,d){x+=step(l,c);s=!c?s:isOff(c)?0:s+1;if(!p.fix[d]){if(s>6)x+=420;if(isOff(c))u=1;if(stay&&p.cur[d]&&p.cur[d]!==c)x+=stay;if(p.wish[d]&&grp(c)!==p.wish[d])x+=500}l=c});x+=step(l,q.nx)+(q.need&&!u?900:0);for(var j=0;j<p.next.length&&p.next[j]&&!isOff(p.next[j]);j++){s++;if(s>6)x+=420}});return x}
-function sweep(rows,noise){var cnt=tally(rows),order=P.map(function(_,i){return i}).sort(function(){return Math.random()-.5}),moved=false;order.forEach(function(i){var old=rows[i];for(var d=0;d<7;d++)if(T[old[d]])cnt[d][old[d]]--;var r=solve(P[i],cnt,noise).row;if(r.join()!==old.join())moved=true;rows[i]=r;for(d=0;d<7;d++)if(T[r[d]])cnt[d][r[d]]=(cnt[d][r[d]]||0)+1});return moved}
+function sweep(rows,noise){var cnt=tally(rows),order=P.map(function(_,i){return i}).sort(function(){return Math.random()-.5}),moved=false;order.forEach(function(i){var old=rows[i];count(cnt,i,old,-1);var r=solve(P[i],cnt,noise).row;if(r.join()!==old.join())moved=true;rows[i]=r;count(cnt,i,r,1)});return moved}
 var keep=stay&&people.every(function(p){return p.cur.every(Boolean)}),start=people.map(function(p){return p.cur.map(function(c,i){return p.fix[i]||keep?c:''})});
 function copy(r){return r.map(function(x){return x.slice()})}
 var best=null,bc=Infinity,now=null,nc=Infinity,t1=0,limit=ms/3;
@@ -384,8 +390,8 @@ do{var rows=copy(start);if(t1)sweep(rows,90);for(var n=0;n<6&&sweep(rows,0);n++)
 now=copy(best);nc=bc;
 if(P.length>1)while(Date.now()-t0<ms&&bc>0){var temp=30*(1-(Date.now()-t0)/ms),rows=now.slice(),cnt=tally(rows),pick=[],size=Math.min(P.length,2+Math.floor(Math.random()*3));
 while(pick.length<size){var q=Math.floor(Math.random()*P.length);if(pick.indexOf(q)<0)pick.push(q)}
-pick.forEach(function(q){for(var d=0;d<7;d++)if(T[rows[q][d]])cnt[d][rows[q][d]]--});
-pick.forEach(function(q,k){var r=solve(P[q],cnt,k<size-1?50:0).row;rows[q]=r;for(var d=0;d<7;d++)if(T[r[d]])cnt[d][r[d]]=(cnt[d][r[d]]||0)+1});
+pick.forEach(function(q){count(cnt,q,rows[q],-1)});
+pick.forEach(function(q,k){var r=solve(P[q],cnt,k<size-1?50:0).row;rows[q]=r;count(cnt,q,r,1)});
 var c=total(rows);if(c<nc+temp*Math.random()){now=rows;nc=c;if(c<bc-1e-9){bc=c;best=copy(rows)}}}
 return best}
 // Things a leader should look at. Never blocks saving.
