@@ -270,8 +270,8 @@ function view(l){$('leaderView').hidden=!l;$('staffView').hidden=l;$('tabStaff')
 if(!l&&S&&ME)load()}
 $('tabStaff').onclick=function(){view(false)};$('tabLeader').onclick=function(){view(true)};
 run('getStart',[],start);
-(function(){var P=null,ADM=false,WHO='',D=null,tok=0;
-LEAD={on:function(){return WHO},pin:function(a){if(P)P.pin=a},start:function(p,admin,n){P=p;ADM=!!admin;WHO=n;D=null;M='';day='';flt='PENDING';$('sLead').hidden=$('sLead').disabled=!admin;$('sDept').value='';$('sMsg').textContent='';tab(1);load()},stop:function(){tok++;P=null;WHO='';D=null;$('app').hidden=true;$('list').textContent=$('sList').textContent=$('cal').textContent=$('waText').value='';$('waBox').hidden=true;$('send').removeAttribute('href');gReset();say('')}};
+(function(){var P=null,WHO='',D=null,tok=0;
+LEAD={on:function(){return WHO},pin:function(a){if(P)P.pin=a},start:function(p,admin,n){P=p;WHO=n;D=null;M='';day='';flt='PENDING';$('sLead').hidden=$('sLead').disabled=!admin;$('sDept').value='';$('sMsg').textContent='';tab(1);load()},stop:function(){tok++;P=null;WHO='';D=null;$('app').hidden=true;$('list').textContent=$('sList').textContent=$('cal').textContent=$('waText').value='';$('waBox').hidden=true;$('send').removeAttribute('href');gReset();say('')}};
 var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
 function $(i){return document.getElementById('L_'+i)}
 function utc(d){var p=d.split('-');return new Date(Date.UTC(+p[0],p[1]-1,+p[2]))}
@@ -328,7 +328,7 @@ y.onclick=function(){save(x.status==='APPROVED'?'PENDING':'APPROVED')};z.onclick
 n.oninput=function(){k.hidden=n.value===x.note};k.onclick=function(){save(x.status)};
 bs.onchange=function(){mine=true;if(x.status==='APPROVED'&&bs.value!==x.wrote)save('APPROVED')};hint();if(leave)b.appendChild(bk);
 paint();a.appendChild(y);a.appendChild(z);b.appendChild(k);b.appendChild(a);b.appendChild(q);b.appendChild(v);b.appendChild(m);
-if(ADM){var h=el('button','Hapus request','del'),t=0;h.type='button';h.style.marginTop='10px';h.setAttribute('aria-label','Hapus request '+x.name+' '+tgl(x.date));h.onclick=function(){if(!t){h.textContent='Yakin hapus?';t=setTimeout(function(){t=0;h.textContent='Hapus request'},5000);return}
+{var h=el('button','Hapus request','del'),t=0;h.type='button';h.style.marginTop='10px';h.setAttribute('aria-label','Hapus request '+x.name+' '+tgl(x.date));h.onclick=function(){if(!t){h.textContent='Yakin hapus?';t=setTimeout(function(){t=0;h.textContent='Hapus request'},5000);return}
 clearTimeout(t);t=0;[].forEach.call(b.querySelectorAll('button,select,input'),function(e){e.disabled=true});h.textContent='Menghapus...';function back(e){[].forEach.call(b.querySelectorAll('button,select,input'),function(e){e.disabled=false});h.textContent='Hapus request';m.className='warn';m.textContent=e}
 run('leaderDelete',[P,{dept:x.dept,row:x.row,name:x.name,date:x.date,type:x.type}],function(r){if(r.error)return back(r.error);D.items=D.items.filter(function(y){return y!==x});if(r.bal)(D.balances=D.balances||{})[x.name]=r.bal;draw();say('Request '+x.name+' '+tgl(x.date)+' sudah dihapus. '+r.info)},back)};b.appendChild(h)}
 return b}
