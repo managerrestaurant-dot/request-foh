@@ -342,7 +342,10 @@ function isOff(c){return /^(OFF|DP|PH|EO|AL|NPL|DC)/.test(c)}
 function grp(c){return T[c]?T[c][0]<9?'PAGI':T[c][0]<14?'MIDDLE':'SORE':''}
 function jump(a,b){return !!(T[a]&&T[b]&&T[b][0]+24-T[a][1]<11)}
 // Cost of code b on the day after code a.
+// Two days off in a row is only fine when both were requested. A plain OFF was not.
+function twin(a,b){return isOff(a)&&isOff(b)&&(a==='OFF'||b==='OFF')}
 function step(a,b){if(!a||!b)return 0;
+if(twin(a,b))return 400;
 if(isOff(a)&&T[b])return T[b][0]>=14?0:T[b][0]>=13?25:T[b][0]>=12?45:T[b][0]>=11?70:130;
 if(isOff(b)&&T[a])return T[a][0]<9?0:T[a][0]<10?15:T[a][0]<11?25:T[a][0]<12?40:T[a][0]<13?55:75;
 if(T[a]&&T[b]){if(jump(a,b))return 220;return T[b][0]>T[a][0]?170+T[b][0]-T[a][0]:0}return 0}
@@ -387,7 +390,7 @@ var c=total(rows);if(c<nc+temp*Math.random()){now=rows;nc=c;if(c<bc-1e-9){bc=c;b
 return best}
 // Things a leader should look at. Never blocks saving.
 function check(people,rows,target,days){var a=[];rows.forEach(function(r,i){var p=people[i],l=p.prev.length?p.prev[p.prev.length-1]:'',s=0;for(var j=p.prev.length-1;j>=0&&p.prev[j]&&!isOff(p.prev[j]);j--)s++;
-r.concat(p.next.slice(0,1)).forEach(function(c,d){if(jump(l,c))a.push({k:'jump',i:i,d:d,a:l,b:c});else if(d<7&&T[l]&&T[c]&&T[c][0]>T[l][0])a.push({k:'up',i:i,d:d,a:l,b:c});if(d<7){s=!c?0:isOff(c)?0:s+1;if(s===7)a.push({k:'long',i:i,d:d})}l=c});if(!r.some(isOff)&&r.every(Boolean))a.push({k:'nooff',i:i,d:0})});
+r.concat(p.next.slice(0,1)).forEach(function(c,d){if(twin(l,c))a.push({k:'twin',i:i,d:d,a:l,b:c});if(jump(l,c))a.push({k:'jump',i:i,d:d,a:l,b:c});else if(d<7&&T[l]&&T[c]&&T[c][0]>T[l][0])a.push({k:'up',i:i,d:d,a:l,b:c});if(d<7){s=!c?0:isOff(c)?0:s+1;if(s===7)a.push({k:'long',i:i,d:d})}l=c});if(!r.some(isOff)&&r.every(Boolean))a.push({k:'nooff',i:i,d:0})});
 for(var d=0;d<7;d++)if(days[d])ORD.forEach(function(c){var t=target[c]||[0,0],n=rows.filter(function(r){return r[d]===c}).length;if(n<t[0])a.push({k:'short',d:d,c:c,n:n,t:t[0]});else if(n>t[1]&&t[1])a.push({k:'over',d:d,c:c,n:n,t:t[1]})});return a}
 function set(h){T={};Object.keys(h).forEach(function(c){T[c]=h[c]});ORD=Object.keys(h).sort(function(a,b){return h[a][0]-h[b][0]||h[a][1]-h[b][1]||(a<b?-1:1)});SC={}}
 function range(c){var m=String(c).match(/^([0-9][0-9])[.]([0-9][0-9])-([0-9][0-9])[.]([0-9][0-9])$/);if(!m)return null;var a=+m[1]+m[2]/60,b=+m[3]+m[4]/60;if(b<=a)b+=24;return b-a>=2&&b-a<=14?[a,b]:null}
@@ -416,12 +419,13 @@ var use=g.people.filter(function(p){return !p.missing}),bad=PL.check(use,use.map
 if(g.pending)W.appendChild(el('div',g.pending+' request minggu ini belum diputuskan. Putuskan dulu di tab Request supaya ikut dihitung.','alert'));
 var miss=g.people.filter(function(p){return p.missing}).map(function(p){return p.name});if(miss.length)W.appendChild(el('div','Tidak ketemu di schedule: '+miss.join(', ')+'.','alert'));
 bad.filter(function(a){return a.k==='jump'}).forEach(function(a){W.appendChild(el('div','JUMPING: '+use[a.i].name+', '+a.a+' lalu '+a.b+' hari '+gShort(add(g.days[0],a.d))+'.','alert'))});
+bad.filter(function(a){return a.k==='twin'}).forEach(function(a){W.appendChild(el('div','LIBUR NEMPEL: '+use[a.i].name+', '+a.a+' lalu '+a.b+' hari '+gShort(add(g.days[0],a.d))+'.','alert'))});
 var up=bad.filter(function(a){return a.k==='up'&&!use[a.i].wish[a.d]&&!(a.d&&use[a.i].wish[a.d-1])}).map(function(a){return use[a.i].name+' ('+a.a+' lalu '+a.b+' '+gShort(g.days[a.d])+')'});if(up.length)W.appendChild(el('div','Shift naik lagi sebelum libur: '+up.join(', ')+'.','alert'));
 var lg=bad.filter(function(a){return a.k==='long'}).map(function(a){return use[a.i].name}).filter(function(n,i,x){return x.indexOf(n)===i});if(lg.length)W.appendChild(el('div','Kerja lebih dari 6 hari berturut-turut: '+lg.join(', ')+'.','alert'));
 var tw=use.filter(function(p){return p.cur.filter(function(c){return /^OFF/.test(c)}).length>1}).map(function(p){return p.name});if(tw.length)W.appendChild(el('div','OFF lebih dari 1x minggu ini: '+tw.join(', ')+'.'+(has?' Tap Sesuaikan untuk merapikan.':''),'alert'));
 var no=bad.filter(function(a){return a.k==='nooff'}).map(function(a){return use[a.i].name});if(no.length)W.appendChild(el('div','Belum ada libur minggu ini: '+no.join(', ')+'.','alert'));
 var R=$('gRows');R.textContent='';g.people.forEach(function(p){if(p.missing)return;var u=use.indexOf(p),w=el('div',null,'grow'),c=el('div',null,'gcells');w.appendChild(el('b',p.name));p.cur.forEach(function(v,d){var off=PL.isOff(v),gr=PL.grp(v),b=el('button',v||'-','gc '+(off?/^(OFF|NPL)/.test(v)?'go':'gx':gr==='PAGI'?'gp':gr==='MIDDLE'?'gm':gr==='SORE'?'gs':''));if(v.length>4){b.style.fontSize='11px';b.textContent=v.replace('-',' ')}b.type='button';b.disabled=g.days[d]<g.today||g.days[d]<'2027-01-01';
-if(gLock(p,d))b.classList.add('lock');if(v!==p.orig[d])b.classList.add('chg');if(bad.some(function(a){return a.k==='jump'&&a.i===u&&(a.d===d||a.d===d+1)}))b.classList.add('bad');
+if(gLock(p,d))b.classList.add('lock');if(v!==p.orig[d])b.classList.add('chg');if(bad.some(function(a){return (a.k==='jump'||a.k==='twin')&&a.i===u&&(a.d===d||a.d===d+1)}))b.classList.add('bad');
 b.setAttribute('aria-label',p.name+', '+gShort(g.days[d])+', '+(v||'kosong')+(gLock(p,d)?', dikunci':''));b.onclick=function(){open=open&&open[0]===p&&open[1]===d?null:[p,d];gDraw()};c.appendChild(b)});w.appendChild(c);if(open&&open[0]===p)w.appendChild(gPick(p,open[1]));R.appendChild(w)});
 var Z=$('gSum');Z.textContent='';PL.ord().forEach(function(c){var t=g.target[c]||[0,0],n=g.days.map(function(_,d){return use.filter(function(p){return p.cur[d]===c}).length});if(!t[1]&&!n.some(Boolean))return;var r=el('div',null,'gsum'),l=el('span',c);l.appendChild(el('small',t[0]===t[1]?String(t[0]):t[0]+'-'+t[1]));r.appendChild(l);n.forEach(function(x,d){var y=g.days[d]>='2027-01-01',z=el('span',x,!y?'':x<t[0]?'low':x>t[1]?'high':'');if(y&&(x<t[0]||x>t[1]))z.setAttribute('aria-label',x+(x<t[0]?', kurang':', kelebihan'));r.appendChild(z)});Z.appendChild(r)});
 var cu=g.days.map(function(_,d){return use.filter(function(p){return PL.works(p.cur[d])&&PL.ord().indexOf(p.cur[d])<0}).length});if(cu.some(Boolean)){var q=el('div',null,'gsum');q.appendChild(el('span','Lain'));cu.forEach(function(x){q.appendChild(el('span',x))});Z.appendChild(q)}
