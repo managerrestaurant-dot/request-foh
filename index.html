@@ -13,7 +13,7 @@ fetch(API,{method:'POST',body:JSON.stringify({fn:n,args:[].slice.call(arguments)
 *{box-sizing:border-box}
 body{margin:0;background:#f4f1ea;color:#1d2a22;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
-header{background:#1f5c36;color:#fff;margin:-20px -16px 0;padding:22px 16px 40px;border-radius:0 0 22px 22px}
+header{background:#1f5c36;color:#fff;margin:-20px -16px 0;padding:22px 16px 20px;border-radius:0 0 22px 22px}
 header p{margin:0;color:#d5e8db}
 h1{font-size:25px;line-height:1.2;margin:0 0 2px}
 .box{background:#fff;border:1px solid #d9d4c8;border-radius:16px;padding:14px 12px;margin-top:14px}
@@ -30,6 +30,7 @@ h1{font-size:25px;line-height:1.2;margin:0 0 2px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.top b{min-width:0}
 .tag{flex:none;padding:2px 10px;border-radius:12px;border:1px solid;font-size:13px;font-weight:600}
 .meta{color:#4d5a52;font-size:14px}
+.by{margin-top:8px}
 .empty{padding:26px 14px;text-align:center;color:#4d5a52;background:#fff;border:1px dashed #b9b4a8;border-radius:14px;margin-top:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.two .plain{margin:0;display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
 .yesday,.date.yesday{background:#bfe5c8;border-color:#5e9f70;color:#114a1d}.date.yesday[aria-pressed=true]{background:#1f5c36;color:#fff}.date.yesday[aria-pressed=true] small{color:#fff}.date.yesday:not([aria-pressed=true]) small{color:#114a1d}
@@ -79,8 +80,8 @@ a{color:#17632b}
 .person span{flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
 .del{flex:none;min-height:44px;padding:6px 14px;border:1px solid #a01c10;border-radius:10px;background:#fff;color:#a01c10;font:inherit;font-weight:600}
 .del:disabled{opacity:.5}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:-24px 0 14px;padding:4px;background:#fff;border:1px solid #d9d4c8;border-radius:14px}
-.tabs button{min-height:46px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;color:inherit}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0;padding:4px;background:#fff;border:1px solid #d9d4c8;border-radius:14px}
+.tabs[hidden]{display:none}.tabs button{min-height:46px;border:0;border-radius:10px;background:transparent;font:inherit;font-weight:700;color:inherit}
 .tabs button[aria-pressed=true]{background:#1d2a22;border-color:#1d2a22;color:#fff}
 .alert{background:#ffe08a;color:#4a3500;border:1px solid #c79100;border-radius:10px;padding:10px 14px;margin:8px 0;font-weight:600}
 .count{color:#4d5a52;font-size:14px;margin:0 0 8px}
@@ -96,16 +97,17 @@ a{color:#17632b}
 </style></head><body><main>
 <header><h1>Request Schedule FOH</h1>
 <p>Reload Sanctuary</p></header>
-<div class="tabs"><button type="button" id="tabStaff" aria-pressed="true">Staff</button><button type="button" id="tabLeader" aria-pressed="false">Leader</button></div>
-<div id="staffView">
 <div id="state" class="state" role="status">Memuat...</div>
 <details id="rules"><summary>Rules, baca dulu</summary><ol id="ruleList"></ol></details>
 <form id="who" class="box" hidden><h2>Masuk</h2>
 <label for="nik">Nomor karyawan</label><input id="nik" inputmode="numeric" autocomplete="username" maxlength="6" placeholder="Contoh: 1234">
 <label for="spin">PIN kamu</label><input id="spin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8">
 <button class="send" id="in">Masuk</button>
-<p class="count" style="margin:12px 0 0">PIN sama dengan aplikasi Reload 360 Appraisal. Lupa PIN? Minta leader reset.</p></form>
+<p class="count" style="margin:12px 0 0">PIN sama dengan aplikasi Reload 360 Appraisal. Lupa PIN? Minta leader reset. Leader lupa PIN? Hubungi admin.</p></form>
 <div id="me" class="me" hidden><div><b id="meName"></b><span id="meDept"></span></div><button type="button" id="out">Keluar</button></div>
+<div class="tabs" id="tabs" hidden><button type="button" id="tabStaff" aria-pressed="true">Staff</button><button type="button" id="tabLeader" aria-pressed="false">Leader</button></div>
+<div id="msg" class="msg" role="status" hidden></div>
+<div id="staffView">
 <div id="form" hidden>
 <div class="lab">Tanggal</div>
 <section class="box" style="margin-top:0">
@@ -120,12 +122,9 @@ a{color:#17632b}
 <label for="reason">Alasan</label><textarea id="reason" maxlength="500" placeholder="Tulis alasan yang jelas"></textarea>
 <button type="button" class="send" id="send">Kirim request</button>
 </div>
-<div id="msg" class="msg" role="status" hidden></div>
 <div id="mineBox" hidden><h2>Status request kamu</h2><ul class="mine" id="mine"></ul></div>
 </div>
 <div id="leaderView" hidden>
-<form id="L_login"><label for="L_pin">PIN leader</label><input id="L_pin" type="password" inputmode="numeric" autocomplete="off">
-<button class="send" id="L_enter">Masuk</button></form>
 <div id="L_msg" class="msg" role="status" hidden></div>
 <div id="L_app" hidden>
 <div class="sub"><button type="button" id="L_t1" aria-pressed="true">Request</button><button type="button" id="L_t2" aria-pressed="false">Urgent</button><button type="button" id="L_t3" aria-pressed="false">Kelola staff</button></div>
@@ -153,7 +152,7 @@ a{color:#17632b}
 </section>
 <section class="box" id="L_p3" hidden><h2>Kelola staff</h2>
 <p>Tambah staff baru, hapus yang sudah tidak kerja, atau reset PIN yang lupa.</p>
-<label for="L_sDept">Department</label><select id="L_sDept"><option value="">Pilih department</option><option>CASHIER</option><option>HOSTESS</option><option>SERVER</option></select>
+<label for="L_sDept">Department</label><select id="L_sDept"><option value="">Pilih department</option><option>CASHIER</option><option>HOSTESS</option><option>SERVER</option><option value="LEADER" id="L_sLead" hidden disabled>LEADER</option></select>
 <div id="L_sBox" hidden>
 <label for="L_sName">Nama staff baru</label><input id="L_sName" maxlength="60" autocomplete="off" placeholder="Nama lengkap">
 <div class="two" style="margin:0"><div><label for="L_sNik">No. karyawan</label><input id="L_sNik" inputmode="numeric" maxlength="6" autocomplete="off"></div><div><label for="L_sPin">PIN (min. 4 angka)</label><input id="L_sPin" inputmode="numeric" maxlength="8" autocomplete="off"></div></div>
@@ -163,7 +162,7 @@ a{color:#17632b}
 </section></div>
 </div>
 </main><script>
-var S=null,ME=null,info={taken:{},mine:[]},picked=[],mon='',token=0,BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+var LEAD,S=null,ME=null,info={taken:{},mine:[]},picked=[],mon='',token=0,BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
 function $(i){return document.getElementById(i)}
 function utc(d){var p=d.split('-');return new Date(Date.UTC(+p[0],p[1]-1,+p[2]))}
@@ -181,8 +180,8 @@ t.textContent=s.open?(s.mode==='OPEN'?'Request DIBUKA.':'Request DIBUKA. Tutup h
 s.rules.forEach(function(r){$('ruleList').appendChild(el('li',r))});$('rules').open=s.open;
 fill($('type'),'Pilih request',s.types);$('who').hidden=false}
 function load(){var k=++token;run('staffInfo',[ME.nik,ME.pin],function(r){if(k!==token)return;$('in').disabled=false;if(r.error){logout();say([r.error]);return}
-if(!$('who').hidden)say([]);info=r;$('meName').textContent=r.name;$('meDept').textContent=r.dept;$('who').hidden=true;$('me').hidden=false;$('spin').value='';$('form').hidden=!S.open;days();mine()},function(){$('in').disabled=false;say(['Gagal terhubung. Cek internet, lalu coba lagi.'])})}
-function logout(){token++;ME=null;info={taken:{},mine:[]};picked=[];say([]);$('in').disabled=false;$('form').hidden=$('mineBox').hidden=$('me').hidden=true;$('who').hidden=!S;$('spin').value='';$('reason').value='';$('type').value=''}
+if(!$('who').hidden)say([]);info=r;$('meName').textContent=r.name;$('meDept').textContent=(r.admin?'ADMIN':r.leader?'LEADER':'')+(r.leader&&r.dept?', ':'')+r.dept;$('who').hidden=true;$('me').hidden=false;$('spin').value='';$('rules').hidden=r.leader;if(r.leader&&LEAD.on()!==ME.nik){LEAD.start({nik:ME.nik,pin:ME.pin},r.admin,ME.nik);$('tabs').hidden=!r.dept;view(true)}if(r.dept){$('form').hidden=!S.open;days();mine()}},function(){$('in').disabled=false;say(['Gagal terhubung. Cek internet, lalu coba lagi.'])})}
+function logout(){token++;ME=null;LEAD.stop();$('tabs').hidden=true;$('rules').hidden=false;$('leaderView').hidden=true;$('staffView').hidden=false;info={taken:{},mine:[]};picked=[];say([]);$('in').disabled=false;$('form').hidden=$('mineBox').hidden=$('me').hidden=true;$('who').hidden=!S;$('spin').value='';$('reason').value='';$('type').value=''}
 function mine(){var u=$('mine');u.textContent='';if(!info.mine.length)u.appendChild(el('li','Belum ada request.'));
 info.mine.forEach(function(m){var li=el('li',hari(m.date)+': '+m.type+' ');li.appendChild(el('b',m.status,m.status.split(' ')[0]));if(m.note)li.appendChild(el('div','Note: '+m.note));u.appendChild(li)});$('mineBox').hidden=false}
 function days(){same();var b=$('days'),q=S.quota[info.dept],y=+mon.slice(0,4),m=+mon.slice(5)-1;b.textContent='';$('week').textContent=BULAN[m]+' '+y;
@@ -211,10 +210,11 @@ if(!r.dates.length)return say(['Pilih tanggal dulu.']);if(!r.type)return say(['P
 busy(true);say([]);run('submitRequest',[r],function(a){busy(false);if(a.error)return say([a.error]);
 say(a.results.map(function(x){return hari(x.date)+': '+(x.ok?'terkirim, tunggu approval':'GAGAL, '+x.why)}));picked=[];if(a.results.some(function(x){return x.ok})){$('reason').value='';$('type').value=''}load()})};
 function view(l){$('leaderView').hidden=!l;$('staffView').hidden=l;$('tabStaff').setAttribute('aria-pressed',!l);$('tabLeader').setAttribute('aria-pressed',l);
-if(l){if(!$('L_login').hidden)$('L_pin').focus()}else if(S&&ME)load()}
+if(!l&&S&&ME)load()}
 $('tabStaff').onclick=function(){view(false)};$('tabLeader').onclick=function(){view(true)};
 run('getStart',[],start);
-(function(){var P='',D=null,tok=0;
+(function(){var P=null,WHO='',D=null,tok=0;
+LEAD={on:function(){return WHO},start:function(p,admin,n){P=p;WHO=n;D=null;M='';day='';flt='PENDING';$('sLead').hidden=$('sLead').disabled=!admin;$('sDept').value='';$('sMsg').textContent='';tab(1);load()},stop:function(){tok++;P=null;WHO='';D=null;$('app').hidden=true;$('list').textContent=$('sList').textContent=$('cal').textContent='';say('')}};
 var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
 function $(i){return document.getElementById('L_'+i)}
 function utc(d){var p=d.split('-');return new Date(Date.UTC(+p[0],p[1]-1,+p[2]))}
@@ -225,9 +225,9 @@ function say(t){$('msg').textContent=t;$('msg').hidden=!t}
 function run(fn,args,ok,bad){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(){bad('Gagal terhubung. Cek internet, lalu coba lagi.')});r[fn].apply(r,args)}
 function fill(sel,first,list){sel.textContent='';var o=el('option',first);o.value='';sel.appendChild(o);list.forEach(function(n){sel.appendChild(el('option',n))})}
 var M='',day='',flt='PENDING',BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],ST=[['PENDING','Baru'],['APPROVED','Approved'],['NOT APPROVED','Ditolak'],['','Semua']];
-function load(){var k=++tok,first=!D;say('Memuat...');$('enter').disabled=true;if(!M)M=S&&S.firstDate>'2027-01-31'?S.firstDate.slice(0,7):'2027-01';
-run('leaderRange',[P,M+'-01',M+'-31'],function(r){if(k!==tok)return;$('enter').disabled=false;if(r.error){say(r.error);return}
-say('');D=r;$('login').hidden=true;$('app').hidden=false;if(first)fill($('uType'),'Pilih request',r.types);draw();staff()},function(t){if(k!==tok)return;$('enter').disabled=false;say(t)})}
+function load(){var k=++tok,first=!D;say('Memuat...');if(!M)M=S&&S.firstDate>'2027-01-31'?S.firstDate.slice(0,7):'2027-01';
+run('leaderRange',[P,M+'-01',M+'-31'],function(r){if(k!==tok)return;if(r.error){say(r.error);return}
+say('');D=r;$('app').hidden=false;if(first)fill($('uType'),'Pilih request',r.types);draw();staff()},function(t){if(k!==tok)return;say(t)})}
 function inDept(){var f=$('dept').value;return D.items.filter(function(x){return !f||x.dept===f})}
 function has(a,st){return a.filter(function(x){return x.status===st}).length}
 function cal(){var b=$('cal'),y=+M.slice(0,4),m=+M.slice(5)-1,all=inDept();b.textContent='';$('week').textContent=BULAN[m]+' '+y;$('prev').disabled=M<='2027-01';$('next').disabled=M>='2027-12';
@@ -247,18 +247,17 @@ if(use.length)L.appendChild(el('p','Slot terpakai: '+use.map(function(q){return 
 use.forEach(function(q){if(q[1].length>1)L.appendChild(el('div',q[0]+': '+q[1].length+' orang request hari yang sama'+(q[1].length>D.quota[q[0]]?' (LEWAT KUOTA)':'')+'. '+q[1].map(function(x){return x.name}).join(', '),'alert'))})}
 function card(x){var b=el('div',null,'item'),top=el('div',null,'top'),g=el('span','','tag');top.appendChild(el('b',x.name));top.appendChild(g);b.appendChild(top);b.appendChild(el('div',x.dept+' · '+x.type,'meta'));b.appendChild(el('p',x.reason||'(alasan kosong)'));
 var n=el('input');n.placeholder='Note, staff bisa baca';n.setAttribute('aria-label','Note untuk '+x.name);n.maxLength=300;n.value=x.note;b.appendChild(n);
-var a=el('div',null,'acts'),y=el('button','Approve','yes'),z=el('button','Tolak','no'),m=el('div','','warn'),k=el('button','Simpan note','plain');m.setAttribute('role','status');y.type=z.type=k.type='button';k.hidden=true;
-function paint(){y.setAttribute('aria-pressed',x.status==='APPROVED');z.setAttribute('aria-pressed',x.status==='NOT APPROVED');g.textContent=x.status==='APPROVED'?'Approved':x.status==='PENDING'?'Baru':'Ditolak';g.className='tag '+(x.status==='APPROVED'?'yesday':x.status==='PENDING'?'some':'full')}
+var a=el('div',null,'acts'),y=el('button','Approve','yes'),z=el('button','Tolak','no'),m=el('div','','warn'),v=el('div','','meta by'),k=el('button','Simpan note','plain');m.setAttribute('role','status');y.type=z.type=k.type='button';k.hidden=true;
+function paint(){y.setAttribute('aria-pressed',x.status==='APPROVED');z.setAttribute('aria-pressed',x.status==='NOT APPROVED');g.textContent=x.status==='APPROVED'?'Approved':x.status==='PENDING'?'Baru':'Ditolak';v.textContent=x.by?'Diputuskan oleh '+x.by:'';v.hidden=!x.by;g.className='tag '+(x.status==='APPROVED'?'yesday':x.status==='PENDING'?'some':'full')}
 function save(st){y.disabled=z.disabled=n.disabled=k.disabled=true;m.textContent='Menyimpan...';function end(t){y.disabled=z.disabled=n.disabled=k.disabled=false;m.textContent=t}
-run('leaderSet',[P,{dept:x.dept,row:x.row,name:x.name,date:x.date,type:x.type},st,n.value],function(r){if(r.error)return end(r.error);x.status=st;x.note=n.value;k.hidden=true;paint();cal();chips();end('')},end)}
+run('leaderSet',[P,{dept:x.dept,row:x.row,name:x.name,date:x.date,type:x.type},st,n.value],function(r){if(r.error)return end(r.error);x.status=st;x.note=n.value;x.by=r.by;k.hidden=true;paint();cal();chips();end('')},end)}
 y.onclick=function(){save(x.status==='APPROVED'?'PENDING':'APPROVED')};z.onclick=function(){save(x.status==='NOT APPROVED'?'PENDING':'NOT APPROVED')};
 n.oninput=function(){k.hidden=n.value===x.note};k.onclick=function(){save(x.status)};
-paint();a.appendChild(y);a.appendChild(z);b.appendChild(k);b.appendChild(a);b.appendChild(m);return b}
+paint();a.appendChild(y);a.appendChild(z);b.appendChild(k);b.appendChild(a);b.appendChild(v);b.appendChild(m);return b}
 function tab(i){[1,2,3].forEach(function(j){$('p'+j).hidden=i!==j;$('t'+j).setAttribute('aria-pressed',i===j)})}
 [1,2,3].forEach(function(j){$('t'+j).onclick=function(){tab(j)}});
 function move(n){var x=new Date(Date.UTC(+M.slice(0,4),+M.slice(5)-1+n,1));M=x.toISOString().slice(0,7);day='';flt='PENDING';load()}
 $('all').onclick=function(){day='';flt='PENDING';draw()};
-$('login').onsubmit=function(e){e.preventDefault();P=$('pin').value.trim();if(!P)return say('Isi PIN dulu.');load()};
 $('prev').onclick=function(){move(-1)};$('next').onclick=function(){move(1)};$('refresh').onclick=load;$('dept').onchange=draw;
 function staff(){var d=$('sDept').value,u=$('sList');$('sBox').hidden=!d;u.textContent='';if(!d)return;var a=D.names[d];$('sCount').textContent=d+': '+a.length+' staff';
 a.forEach(function(n){var li=el('li',null,'person'),b=el('button','Hapus','del'),t=0,nk=D.logins[n],w=el('span',n),r=el('button',nk?'Reset PIN':'Atur login','rst');w.appendChild(el('small',nk?'No. '+nk:'Belum bisa login',nk?'':'miss'));li.appendChild(w);li.appendChild(r);b.type=r.type='button';r.setAttribute('aria-label',r.textContent+' '+n);
