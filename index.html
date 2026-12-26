@@ -144,7 +144,7 @@ a{color:#17632b}
 <div class="cal" id="L_cal"></div>
 <div class="legend"><span><i class="k some"></i>Belum diputuskan</span><span><i class="k yesday"></i>Sudah approve</span><span><i class="k full"></i>Ditolak / event</span></div>
 </section>
-<label for="L_dept">Department</label><select id="L_dept"><option value="">Semua department</option><option>CASHIER</option><option>HOSTESS</option><option>SERVER</option></select>
+<label for="L_dept">Department</label><select id="L_dept"><option value="">Semua department</option><option>CASHIER</option><option>HOSTESS</option><option>SERVER</option><option>CHECKER</option><option>FLOATER</option></select>
 <div class="chips" id="L_chips" role="group" aria-label="Filter status"></div>
 <div class="dayhead"><h2 id="L_title"></h2><button type="button" id="L_all" hidden>Lihat 1 bulan</button></div>
 <div id="L_list"></div>
@@ -158,7 +158,7 @@ a{color:#17632b}
 </div>
 <section class="box" id="L_p2" hidden><h2>Tambah request urgent</h2>
 <p>Untuk request urgent di luar Senin - Kamis. Tidak kena batas kuota.</p>
-<label for="L_uDept">Department</label><select id="L_uDept"><option value="">Pilih department</option><option>CASHIER</option><option>HOSTESS</option><option>SERVER</option></select>
+<label for="L_uDept">Department</label><select id="L_uDept"><option value="">Pilih department</option><option>CASHIER</option><option>HOSTESS</option><option>SERVER</option><option>CHECKER</option><option>FLOATER</option></select>
 <label for="L_uName">Nama</label><select id="L_uName"><option value="">Pilih nama</option></select>
 <label for="L_uDate">Tanggal</label><input id="L_uDate" type="date" min="2027-01-01" max="2027-12-31">
 <label for="L_uType">Request</label><select id="L_uType"></select>
@@ -167,7 +167,7 @@ a{color:#17632b}
 </section>
 <section class="box" id="L_p3" hidden><h2>Kelola staff</h2>
 <p>Tambah staff baru, hapus yang sudah tidak kerja, atau reset PIN yang lupa.</p>
-<label for="L_sDept">Department</label><select id="L_sDept"><option value="">Pilih department</option><option>CASHIER</option><option>HOSTESS</option><option>SERVER</option><option value="LEADER" id="L_sLead" hidden disabled>LEADER</option></select>
+<label for="L_sDept">Department</label><select id="L_sDept"><option value="">Pilih department</option><option>CASHIER</option><option>HOSTESS</option><option>SERVER</option><option>CHECKER</option><option>FLOATER</option><option value="LEADER" id="L_sLead" hidden disabled>LEADER</option></select>
 <div id="L_sBox" hidden>
 <label for="L_sName">Nama staff baru</label><input id="L_sName" maxlength="60" autocomplete="off" placeholder="Nama lengkap">
 <div class="two" style="margin:0"><div><label for="L_sNik">No. karyawan</label><input id="L_sNik" inputmode="numeric" maxlength="6" autocomplete="off"></div><div><label for="L_sPin">PIN (min. 4 angka)</label><input id="L_sPin" inputmode="numeric" maxlength="8" autocomplete="off"></div></div>
@@ -268,7 +268,7 @@ L.textContent='';$('title').textContent=day?HARI[utc(day).getUTCDay()]+', '+tgl(
 if(day&&D.blocked[day])L.appendChild(el('div','No request: '+D.blocked[day],'alert'));
 if(!a.length)L.appendChild(el('div',flt==='PENDING'&&inDept().length?'Semua request sudah diputuskan.':'Belum ada request.','empty'));
 var last='';a.forEach(function(x){if(x.date!==last){last=x.date;head(L,x.date,f)}L.appendChild(card(x))})}
-function head(L,d,f){if(!day)L.appendChild(el('h3',HARI[utc(d).getUTCDay()]+', '+tgl(d)));var o=D.items.filter(function(x){return x.date===d&&x.status!=='NOT APPROVED'}),Q=['CASHIER','HOSTESS','SERVER'].filter(function(q){return !f||q===f});
+function head(L,d,f){if(!day)L.appendChild(el('h3',HARI[utc(d).getUTCDay()]+', '+tgl(d)));var o=D.items.filter(function(x){return x.date===d&&x.status!=='NOT APPROVED'}),Q=['CASHIER','HOSTESS','SERVER','CHECKER','FLOATER'].filter(function(q){return !f||q===f});
 var use=Q.map(function(q){return [q,o.filter(function(x){return x.dept===q})]}).filter(function(q){return q[1].length});
 if(use.length)L.appendChild(el('p','Slot terpakai: '+use.map(function(q){return q[0]+' '+q[1].length+'/'+D.quota[q[0]]}).join(', '),'count'));
 use.forEach(function(q){if(q[1].length>1)L.appendChild(el('div',q[0]+': '+q[1].length+' orang request hari yang sama'+(q[1].length>D.quota[q[0]]?' (LEWAT KUOTA)':'')+'. '+q[1].map(function(x){return x.name}).join(', '),'alert'))})}
