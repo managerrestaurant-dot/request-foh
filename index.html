@@ -65,6 +65,10 @@ textarea{min-height:88px;resize:vertical}
 .weeknav b{font-size:15px;text-align:center}
 .weeknav button{width:44px;height:44px;border:1px solid #84988a;border-radius:14px;background:#fff;font-size:20px;color:inherit}
 .weeknav button:disabled{background:#e3ece0;color:#6b716d;border-color:#cddccc}
+.gate[hidden]{display:none}.gate{position:relative}.gate h2{font-size:22px;margin:0 0 4px;background:#fff;border-radius:22px;padding:18px 16px}
+.gate>button{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;margin-top:10px;padding:14px 16px;border:1.5px solid #0e5a3c;border-radius:20px;background:#fff;color:#14281f;font:inherit;text-align:left;cursor:pointer}.gate>button:hover{background:#dff0e0}
+.gate svg{flex:none;width:52px;height:52px;padding:10px;border-radius:16px;background:#0e5a3c;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.gate b{display:block;font-size:18px}.gate small{display:block;font-size:14px;color:#47594f}
+.lnk{border:0;background:none;padding:8px 4px;font:inherit;font-weight:700;color:#0e5a3c;text-decoration:underline;cursor:pointer}
 .send{width:100%;min-height:54px;margin-top:20px;padding:14px;border:0;border-radius:16px;background:#0e5a3c;color:#fff;font:inherit;font-weight:700}
 .send:disabled{background:#84988a}
 button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #e09f1f;outline-offset:2px}
@@ -131,7 +135,12 @@ a{color:#17632b}
 <div class="hin"><h1>Request Schedule FOH</h1>
 <p>Reload Sanctuary</p></div></header><main>
 <div id="state" class="state" role="status">Memuat...</div>
-<form id="who" class="box" hidden><h2>Masuk</h2>
+<div id="gate" class="gate" hidden><h2>Kamu dari team mana?</h2>
+<button type="button" data-team="FLOOR"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 18h24M6 18a10 10 0 0 1 20 0M16 8V5.5M13.5 5.5h5M4 22.5h24"/></svg><span><b>Floor team</b><small>Captain, Server, Checker, Floater, Cashier, Hostess</small></span></button>
+<button type="button" data-team="BAR"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 6h20L16 17zM16 17v9M11 26h10M10.5 11h11"/></svg><span><b>Bar team</b><small>Bar, Barista, Protein Bar</small></span></button>
+<button type="button" data-team="KITCHEN"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 17v9h14v-9M9 22.5h14M9 17a5 5 0 1 1 1.5-9.7 6 6 0 0 1 11 0A5 5 0 1 1 23 17"/></svg><span><b>Kitchen team</b><small>Hot, Cold, Pastry, Prep, Steward</small></span></button>
+<div class="note" id="gateMsg" role="status"></div></div>
+<form id="who" class="box" hidden><h2>Masuk</h2><p class="count">Floor team. <button type="button" class="lnk" id="gateBack">Ganti team</button></p>
 <label for="nik">Nomor karyawan</label><input id="nik" inputmode="numeric" autocomplete="username" maxlength="6" placeholder="Contoh: 1234">
 <label for="spin">PIN kamu</label><input id="spin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8">
 <button class="send" id="in">Masuk</button>
@@ -247,7 +256,9 @@ function start(s){S=s;if(s.lastDate>add(s.firstDate,13))s.lastDate=add(s.firstDa
 var t=$('state');t.className='state '+(s.open?'open':'closed');
 t.textContent=s.open?(s.mode==='OPEN'?'Request DIBUKA.':'Request DIBUKA. Tutup hari Kamis jam '+s.closeText+'.'):'Request DITUTUP. Dibuka lagi hari Senin. Kalau urgent, lapor ke leader on duty.';
 s.rules.forEach(function(r){$('ruleList').appendChild(el('li',calm(r)))});$('rules').open=s.open;
-TYPES=s.types.filter(function(t){return t!=='TUKAR SHIFT'});$('who').hidden=false}
+TYPES=s.types.filter(function(t){return t!=='TUKAR SHIFT'});gate(true)}
+// Entrance: pick a team first. Only the Floor team has lists and logins so far.
+function gate(on){$('gate').hidden=!on;$('who').hidden=on;$('state').hidden=on;$('rules').hidden=on;$('gateMsg').textContent='';if(on)say([])}
 function load(){var k=++token;run('staffInfo',[ME.nik,ME.pin],function(r){if(k!==token)return;$('in').disabled=false;if(r.error){logout();say([r.error]);return}
 if(!$('who').hidden)say([]);info=r;$('meName').textContent=r.name;$('meDept').textContent=(r.admin?'ADMIN':r.leader?'LEADER':'')+(r.leader&&r.dept?', ':'')+r.dept;$('who').hidden=true;$('me').hidden=false;document.body.className='in';$('rules').open=false;$('spin').value='';$('rules').hidden=r.leader;if(r.leader&&LEAD.on()!==ME.nik){LEAD.start({nik:ME.nik,pin:ME.pin},r.admin,ME.nik);$('tabs').hidden=!r.dept;view(true)}if(r.dept){$('form').hidden=!S.open;days();mine()}},function(){$('in').disabled=false;say(['Gagal terhubung. Cek internet, lalu coba lagi.'])})}
 function logout(){document.body.className='';token++;ME=null;pinClose();wClear();LEAD.stop();$('tabs').hidden=true;$('rules').hidden=false;$('leaderView').hidden=true;$('staffView').hidden=false;info={taken:{},mine:[]};picked=[];say([]);$('in').disabled=false;$('form').hidden=$('mineBox').hidden=$('me').hidden=true;$('who').hidden=!S;$('spin').value='';$('reason').value='';kind={}}
@@ -278,7 +289,9 @@ p.forEach(function(d,i){var w=el('div',null,'kind'),l=el('label',hari(d)),x=el('
 function same(){chosen();drawKinds();var t=picked.slice().sort().filter(function(d){return info.taken[d]>0}).map(function(d){return hari(d)+': sudah ada '+info.taken[d]+' request dari '+info.dept+'.'});$('same').textContent=t.length?'PERHATIAN! '+t.join(' ')+' Pikirkan rekan kerja kamu, atau pilih tanggal lain kalau bisa.':'';$('same').hidden=!t.length}
 $('prev').onclick=function(){step(-1)};$('next').onclick=function(){step(1)};
 $('who').onsubmit=function(e){e.preventDefault();var n=$('nik').value.trim(),p=$('spin').value.trim();if(!n||!p)return say(['Isi nomor karyawan dan PIN kamu.']);ME={nik:n,pin:p};$('in').disabled=true;say(['Memuat...']);load()};
-$('out').onclick=logout;
+$('out').onclick=function(){logout();if(S)gate(true)};
+$('gateBack').onclick=function(){$('spin').value='';gate(true)};
+[].forEach.call(document.querySelectorAll('[data-team]'),function(b){b.onclick=function(){var t=b.getAttribute('data-team');if(t==='FLOOR'){gate(false);$('nik').focus();return}$('gateMsg').textContent='Request untuk '+(t==='BAR'?'Bar':'Kitchen')+' team belum dibuka. Untuk sekarang, hubungi leader kamu.'}});
 function pinClose(){$('pinBox').hidden=true;$('p0').value=$('p1').value=$('p2').value='';$('pinMsg').textContent=''}
 $('pinOpen').onclick=function(){var h=$('pinBox').hidden;pinClose();$('pinBox').hidden=!h;if(h)$('p0').focus()};
 $('pinBox').onsubmit=function(e){e.preventDefault();var o=$('p0').value.trim(),a=$('p1').value.trim(),m=$('pinMsg');if(o!==ME.pin)return m.textContent='PIN sekarang salah.';if(!/^[0-9]{4,8}$/.test(a))return m.textContent='PIN baru harus 4 sampai 8 angka.';if(a!==$('p2').value.trim())return m.textContent='PIN baru tidak sama. Ketik ulang.';
