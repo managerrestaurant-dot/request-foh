@@ -44,7 +44,7 @@ h1{font-size:34px;line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:
 .gc{position:relative;min-height:44px;padding:0;border:1px solid #b3c4b4;border-radius:7px;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#15281e}
 .gc:disabled{opacity:.55}.gp{background:#fff0b8}.gm{background:#cfe0f5}.gs{background:#dccff0}.go{background:#f2a59c}.gx{background:#bfe5c8}.gl{background:#fff;border:2px solid #15281e!important}
 .gc.lock{border:2px solid #15281e}.gc.chg:after{content:'';position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#a01c10}.gc.bad{outline:3px solid #a01c10;outline-offset:-3px}
-.gpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid #cddccc}.gpick p{grid-column:1/-1;margin:0;font-size:14px}.gpick button{min-height:44px;border:1px solid #84988a;border-radius:9px;background:#fff;font:inherit;font-size:14px;font-weight:600;color:inherit}.gpick .wide{grid-column:1/-1}
+.gpick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid #cddccc}.gpick p{grid-column:1/-1;margin:0;font-size:14px}.gpick button{min-height:44px;border:1px solid #84988a;border-radius:9px;background:#fff;font:inherit;font-size:14px;font-weight:600;color:inherit}.gpick .wide{grid-column:1/-1}.gpick .rm{border-color:#a01c10;color:#a01c10}
 .gsum{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:3px;font-size:13px;text-align:center;margin-bottom:3px}.gsum span{padding:6px 0;background:#fff;border-radius:6px}.gsum span:first-child{grid-row:span 2;align-self:center;background:transparent;text-align:left;font-weight:700}.gsum small{display:block;font-weight:400;font-size:12px;color:#465a4e}.gsum .high{background:#ffe08a;color:#4a3500;font-weight:700}.gsum .low{background:#f7c9c4;color:#6d150d;font-weight:700}
 .kind{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;align-items:center;margin-bottom:8px}.kind label{margin:0}.book{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;margin-top:8px}.book label{margin:0;font-size:14px}.book p{grid-column:1/-1;margin:0;font-size:14px;color:#4a3500;font-weight:600}.book p:empty{display:none}
 .tbox{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}.tbox .plain{grid-column:1/-1;margin:0}.tbox .warn{grid-column:1/-1;margin:0;color:#a01c10}
@@ -200,6 +200,7 @@ a{color:#17632b}
 <div class="chips" id="L_gScope" role="group" aria-label="Minggu yang disusun" hidden></div>
 <button type="button" class="send" id="L_gFit" style="margin-top:14px" hidden>Sesuaikan</button>
 <button type="button" class="send" id="L_gMake" style="margin-top:14px" hidden>Buat schedule</button>
+<button type="button" class="del" id="L_gDel" style="width:100%;margin-top:12px" hidden>Hapus schedule</button>
 <div class="note" id="L_gMsg" role="status"></div></section>
 <div id="L_gBox" hidden><div id="L_gWarn"></div>
 <div class="legend"><span><i class="k gp"></i>Pagi</span><span><i class="k gm"></i>Middle</span><span><i class="k gs"></i>Sore</span><span><i class="k go"></i>Libur</span><span><i class="k gl"></i>Dikunci</span></div>
@@ -437,12 +438,12 @@ function gFree(w){return G.people.some(function(p){return gCut(p.cur,w).some(fun
 function gEmpty(w){return G.people.some(function(p){return gCut(p.cur,w).some(function(c,d){return !c&&!gFixed(p,w*7+d)})})}
 function gAuto(w){return G.people.some(function(p){return gCut(p.auto,w).some(Boolean)})}
 function gBefore(p,w){return w?p.prev.concat(gCut(p.cur,0)).slice(-10):p.prev}
-function gReset(){gt++;G=null;open=null;$('gDept').value='';$('gRows').textContent=$('gWarn').textContent=$('gSum').textContent=$('gMsg').textContent='';$('gBox').hidden=$('gBar').hidden=$('gMake').hidden=$('gFit').hidden=$('gScope').hidden=true}
+function gReset(){gt++;G=null;open=null;$('gDept').value='';$('gRows').textContent=$('gWarn').textContent=$('gSum').textContent=$('gMsg').textContent='';$('gBox').hidden=$('gBar').hidden=$('gMake').hidden=$('gFit').hidden=$('gScope').hidden=$('gDel').hidden=true}
 function gDirty(){return G&&G.people.some(function(p){return p.cur.join()!==p.orig.join()||p.auto.join()!==p.auto0.join()})}
 function gLock(p,d){return !!p.cur[d]&&p.auto[d]!==p.cur[d]}
 function gDate(){$('gWeek').textContent=tgl(gw)+' - '+tgl(add(gw,13))+' '+add(gw,13).slice(0,4);$('gPrev').disabled=gw<='2026-12-28';$('gNext').disabled=gw>='2027-12-20'}
 function gStart(){if(!gw){var n=S&&S.firstDate||'2027-01-04';gw=n<'2027-01-04'?'2027-01-04':n}gDate()}
-function gLoad(note){var d=$('gDept').value,k=++gt;G=null;open=null;gDate();$('gBox').hidden=$('gBar').hidden=$('gMake').hidden=$('gFit').hidden=$('gScope').hidden=true;if(!d){$('gMsg').textContent='';return}$('gMsg').textContent='Memuat schedule...';
+function gLoad(note){var d=$('gDept').value,k=++gt;G=null;open=null;gDate();$('gBox').hidden=$('gBar').hidden=$('gMake').hidden=$('gFit').hidden=$('gScope').hidden=$('gDel').hidden=true;if(!d){$('gMsg').textContent='';return}$('gMsg').textContent='Memuat schedule...';
 var got=[];function bad(t){if(k!==gt)return;gt++;$('gMsg').textContent=t}
 [0,1].forEach(function(w){run('planGet',[P,d,add(gw,w*7)],function(r){if(k!==gt)return;if(r.error){bad(r.error);return}got[w]=r;if(!got[0]||!got[1])return;
 var a=got[0],b=got[1];G={dept:d,days:a.days.concat(b.days),today:a.today,target:a.target,pending:a.pending+b.pending,people:a.people.map(function(p){var q=b.people.filter(function(x){return x.name===p.name})[0]||{missing:true,cur:['','','','','','',''],auto:['','','','','','',''],wish:['','','','','','',''],next:[]};
@@ -474,16 +475,25 @@ b.setAttribute('aria-label',p.name+', '+gShort(g.days[d])+', '+(v||'kosong')+(gL
 var Z=$('gSum');Z.textContent='';PL.ord().forEach(function(c){var t=g.target[c]||[0,0],n=g.days.map(function(_,d){return use.filter(function(p){return p.cur[d]===c}).length});if(!t[1]&&!n.some(Boolean))return;var r=el('div',null,'gsum'),l=el('span',c);l.appendChild(el('small',t[0]===t[1]?String(t[0]):t[0]+'-'+t[1]));r.appendChild(l);n.forEach(function(x,d){var y=g.days[d]>='2027-01-01',z=el('span',x,!y?'':x<t[0]?'low':x>t[1]?'high':'');if(y&&(x<t[0]||x>t[1]))z.setAttribute('aria-label',x+(x<t[0]?', kurang':', kelebihan'));r.appendChild(z)});Z.appendChild(r)});
 var cu=g.days.map(function(_,d){return use.filter(function(p){return PL.works(p.cur[d])&&PL.ord().indexOf(p.cur[d])<0}).length});if(cu.some(Boolean)){var q=el('div',null,'gsum');q.appendChild(el('span','Lain'));cu.forEach(function(x){q.appendChild(el('span',x))});Z.appendChild(q)}
 var r=el('div',null,'gsum');r.appendChild(el('span','Libur'));g.days.forEach(function(_,d){r.appendChild(el('span',use.filter(function(p){return PL.isOff(p.cur[d])}).length))});Z.appendChild(r);
-var n=0;g.people.forEach(function(p){p.cur.forEach(function(v,d){if(v!==p.orig[d])n++})});$('gBar').hidden=!gDirty();$('gSave').textContent=n?'Simpan '+n+' perubahan':'Simpan'}
+var n=0;g.people.forEach(function(p){p.cur.forEach(function(v,d){if(v!==p.orig[d])n++})});$('gBar').hidden=!gDirty();var rm=n&&g.people.every(function(p){return p.cur.every(function(v,d){return v===p.orig[d]||!v})});$('gSave').textContent=rm?'Hapus '+n+' shift':n?'Simpan '+n+' perubahan':'Simpan';
+$('gDel').hidden=!gWeeks().some(function(w){return g.people.some(function(p){return gCut(p.cur,w).some(function(c,x){return c&&gOpen(p,w*7+x)})})});$('gDel').textContent='Hapus schedule '+(gs===2?'2 minggu':gSpan(gs))}
+function gOpen(p,d){return !p.missing&&G.days[d]>G.today&&G.days[d]>='2027-01-01'}
 function gPick(p,d){var w=el('div',null,'gpick'),l=PL.ord().concat(['OFF','DP','PH','EO','AL','NPL']);w.appendChild(el('p',gShort(G.days[d])+(p.wish[d]?', request shift '+p.wish[d].toLowerCase():'')));
 var wk=d<7?0:1;function go(){open=null;if(gAuto(wk))gPlan([wk]);else gDraw()}
 l.forEach(function(c){var b=el('button',c);b.type='button';b.onclick=function(){p.cur[d]=c;p.auto[d]='';go()};w.appendChild(b)});
 var j=el('button','Jam lain...','wide');j.type='button';j.onclick=function(){var t=timeBox(function(c){p.cur[d]=c;p.auto[d]='';go()});t.className+=' wide';w.replaceChild(t,j);t.querySelector('input').focus()};w.appendChild(j);
-if(gLock(p,d)&&G.days[d]>G.today){var b=el('button','Buka kunci, biar diatur otomatis','wide');b.type='button';b.onclick=function(){p.auto[d]=p.cur[d];go()};w.appendChild(b)}return w}
+if(gLock(p,d)&&G.days[d]>G.today){var b=el('button','Buka kunci, biar diatur otomatis','wide');b.type='button';b.onclick=function(){p.auto[d]=p.cur[d];go()};w.appendChild(b)}
+if(p.cur[d]){var e=el('button','Hapus shift ini','wide rm');e.type='button';e.onclick=function(){p.cur[d]='';p.auto[d]='';open=null;gDraw();$('gMsg').textContent='Belum terhapus di sheet. Tap Hapus di bawah untuk menyimpan, atau Batal.'};w.appendChild(e)}return w}
 $('gDept').onchange=function(){if(gBusy()){this.value=G.dept;return}gLoad()};
 $('gPrev').onclick=function(){if(gBusy())return;gw=add(gw,-7);gLoad()};$('gNext').onclick=function(){if(gBusy())return;gw=add(gw,7);gLoad()};
 $('gFit').onclick=function(){open=null;gPlan(gWeeks().filter(gAuto))};
 $('gMake').onclick=function(){open=null;G.people.forEach(function(p){p.cur.forEach(function(c,d){if(gWeeks().indexOf(d<7?0:1)>=0&&!gFixed(p,d)){p.cur[d]='';p.auto[d]=''}})});gPlan(gWeeks())};
+// Empties the picked weeks in the preview. Cells that come from an approved request stay, so nobody loses a day off unnoticed.
+$('gDel').onclick=function(){var k=gt,b=$('gDel'),ws=gWeeks();open=null;b.disabled=$('gMake').disabled=$('gFit').disabled=true;$('gMsg').textContent='Memuat request...';function end(t){b.disabled=$('gMake').disabled=$('gFit').disabled=false;$('gMsg').textContent=t}
+run('leaderRange',[P,G.days[ws[0]*7],G.days[ws[ws.length-1]*7+6]],function(r){if(k!==gt){end($('gMsg').textContent);return}if(r.error){end(r.error);return}
+var ok={},keep=0,n=0;r.items.forEach(function(x){if(x.dept===G.dept&&x.status==='APPROVED')ok[x.name+'|'+x.date]=1});
+G.people.forEach(function(p){ws.forEach(function(w){for(var d=w*7;d<w*7+7;d++){if(!p.cur[d]||!gOpen(p,d))continue;if(gLock(p,d)&&ok[p.name+'|'+G.days[d]]){keep++;continue}p.cur[d]='';p.auto[d]='';n++}})});
+gDraw();end((n?'Belum terhapus di sheet. Cek dulu, lalu tap Simpan atau Hapus di bawah. Batal untuk mengembalikan.':'Tidak ada shift yang perlu dihapus.')+(keep?' '+keep+' shift dari request yang sudah di-approve tidak ikut dihapus.':''))},function(t){end(t)})};
 $('gUndo').onclick=function(){open=null;G.people.forEach(function(p){p.cur=p.orig.slice();p.auto=p.auto0.slice()});$('gMsg').textContent='Perubahan dibatalkan.';gDraw()};
 $('gSave').onclick=function(){var k=gt,b=$('gSave'),u=$('gUndo'),sum=0,done='';
 var todo=[0,1].filter(function(w){return G.people.some(function(p){return gCut(p.cur,w).join()!==gCut(p.orig,w).join()||gCut(p.auto,w).join()!==gCut(p.auto0,w).join()})});
