@@ -132,6 +132,7 @@ a{color:#17632b}
 <div class="lab">Tanggal</div>
 <section class="box" style="margin-top:0">
 <div class="weeknav"><button type="button" id="prev" aria-label="Bulan sebelumnya">&lsaquo;</button><b id="week" aria-live="polite"></b><button type="button" id="next" aria-label="Bulan berikutnya">&rsaquo;</button></div>
+<p class="meta" id="range" style="margin:0 0 8px;text-align:center"></p>
 <div class="cal head" aria-hidden="true"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
 <div class="cal" id="days"></div>
 <div class="legend"><span><i class="k some"></i>Sudah ada request</span><span><i class="k full"></i>Penuh / no request</span><span><i class="k own"></i>Request kamu</span></div>
@@ -219,7 +220,7 @@ function run(fn,args,ok,bad){var r=google.script.run.withSuccessHandler(ok).with
 function say(lines){var m=$('msg');m.textContent='';lines.forEach(function(t){m.appendChild(el('div',t))});m.hidden=!lines.length;if(lines.length)m.scrollIntoView({block:'nearest'})}
 function busy(b){$('send').disabled=b;$('send').textContent=b?'Mengirim...':'Kirim request'}
 function fill(sel,first,list){sel.textContent='';var o=el('option',first);o.value='';sel.appendChild(o);list.forEach(function(n){sel.appendChild(el('option',n))})}
-function start(s){S=s;mon=low();
+function start(s){S=s;if(s.lastDate>add(s.firstDate,13))s.lastDate=add(s.firstDate,13);$('range').textContent='Yang bisa direquest sekarang: '+tgl(s.firstDate)+' - '+tgl(s.lastDate)+'.';mon=low();
 var t=$('state');t.className='state '+(s.open?'open':'closed');
 t.textContent=s.open?(s.mode==='OPEN'?'Request DIBUKA.':'Request DIBUKA. Tutup hari Kamis jam '+s.closeText+'.'):'Request DITUTUP. Dibuka lagi hari Senin. Kalau urgent, lapor ke leader on duty.';
 s.rules.forEach(function(r){$('ruleList').appendChild(el('li',r))});$('rules').open=s.open;
@@ -232,12 +233,13 @@ clearTimeout(t);t=0;b.disabled=true;b.textContent='Membatalkan...';run('cancelRe
 function mine(){var u=$('mine');u.textContent='';if(!info.mine.length)u.appendChild(el('li','Belum ada request.'));
 info.mine.forEach(function(m){var li=el('li',hari(m.date)+': '+(m.swap?(m.invited?m.swap+' mau tukar shift dengan kamu':'tukar shift dengan '+m.swap):m.type+(m.code&&m.code.replace('/R','')!==m.type?' (dicatat '+m.code+')':''))+' ');li.appendChild(el('b',m.status,m.status.split(' ')[0]));if(m.note)li.appendChild(el('div','Note: '+m.note));if(S.open&&m.status==='PENDING'&&!m.invited)li.appendChild(cancelBtn(m));u.appendChild(li)});$('mineBox').hidden=false}
 function days(){same();var b=$('days'),q=S.quota[info.dept],y=+mon.slice(0,4),m=+mon.slice(5)-1;b.textContent='';$('week').textContent=BULAN[m]+' '+y;
-$('prev').disabled=mon<=low();$('next').disabled=mon>=S.lastDate.slice(0,7);
+$('prev').disabled=mon<=low();$('next').disabled=mon>='2027-12';
 var lead=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7,n=new Date(Date.UTC(y,m+1,0)).getUTCDate();
 for(var i=0;i<lead;i++)b.appendChild(el('span'));
 for(i=1;i<=n;i++)(function(d,num){var used=info.taken[d]||0,left=q-used,own=info.mine.filter(function(z){return z.date===d&&!z.swap})[0],why='',c='',t='';
 if(own){why='Kamu sudah request '+own.type+' ('+own.status+')';c='own';t=own.type.replace('SHIFT ','').replace('CHANGE SCHEDULE','CHANGE')}
 else if(d<S.firstDate){why='Schedule minggu itu sudah jalan';c='past'}
+else if(d>S.lastDate){why='Belum dibuka. Bisa direquest mulai '+hari(add(d,-((utc(d).getUTCDay()+6)%7)-14));c='past'}
 else if(S.blocked[d]){why='No request: '+S.blocked[d];c='full';t='EVENT'}
 else if(left<=0){why='Kuota penuh';c='full';t='Penuh'}
 else{t='Sisa '+left;if(used)c='some'}
