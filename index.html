@@ -442,7 +442,7 @@ function gReset(){gt++;G=null;open=null;$('gDept').value='';$('gRows').textConte
 function gDirty(){return G&&G.people.some(function(p){return p.cur.join()!==p.orig.join()||p.auto.join()!==p.auto0.join()})}
 function gLock(p,d){return !!p.cur[d]&&p.auto[d]!==p.cur[d]}
 function gDate(){$('gWeek').textContent=tgl(gw)+' - '+tgl(add(gw,13))+' '+add(gw,13).slice(0,4);$('gPrev').disabled=gw<='2026-12-28';$('gNext').disabled=gw>='2027-12-20'}
-function gStart(){if(!gw){var n=S&&S.firstDate||'2027-01-04';gw=n<'2027-01-04'?'2027-01-04':n}gDate()}
+function gStart(){(S&&S.planMore||[]).forEach(function(d){var l=$('gDept');if([].every.call(l.options,function(o){return o.value!==d})){var o=el('option',d);o.value=d;l.appendChild(o)}});if(!gw){var n=S&&S.firstDate||'2027-01-04';gw=n<'2027-01-04'?'2027-01-04':n}gDate()}
 function gLoad(note){var d=$('gDept').value,k=++gt;G=null;open=null;gDate();$('gBox').hidden=$('gBar').hidden=$('gMake').hidden=$('gFit').hidden=$('gScope').hidden=$('gDel').hidden=true;if(!d){$('gMsg').textContent='';return}$('gMsg').textContent='Memuat schedule...';
 var got=[];function bad(t){if(k!==gt)return;gt++;$('gMsg').textContent=t}
 [0,1].forEach(function(w){run('planGet',[P,d,add(gw,w*7)],function(r){if(k!==gt)return;if(r.error){bad(r.error);return}got[w]=r;if(!got[0]||!got[1])return;
