@@ -156,6 +156,7 @@ a{color:#17632b}
 <div class="tabs" id="tabs" hidden><button type="button" id="tabStaff" aria-pressed="true">Staff</button><button type="button" id="tabLeader" aria-pressed="false">Leader</button></div>
 <div id="msg" class="msg" role="status" hidden></div>
 <div id="staffView">
+<section class="box" id="dpMine" aria-label="Sisa DP kamu" hidden></section>
 <div id="form" hidden>
 <div class="lab">Tanggal</div>
 <section class="box" style="margin-top:0">
@@ -264,10 +265,17 @@ var TEAM='FLOOR',TNAME={FLOOR:'Floor team',BAR:'Bar team',KITCHEN:'Kitchen team'
 function gate(on){$('gate').hidden=!on;$('who').hidden=on;$('state').hidden=on;$('rules').hidden=on;$('gateMsg').textContent='';if(on)say([])}
 function load(){var k=++token;run('staffInfo',[ME.nik,ME.pin,ME.team],function(r){if(k!==token)return;$('in').disabled=false;if(r.error){logout();say([r.error]);return}
 if(!$('who').hidden)say([]);info=r;$('meName').textContent=r.name;$('meDept').textContent=(r.admin?'ADMIN':r.leader?'LEADER':'')+(r.leader&&r.dept?', ':'')+r.dept;$('who').hidden=true;$('me').hidden=false;document.body.className='in';$('rules').open=false;$('spin').value='';$('rules').hidden=r.leader;if(r.leader&&LEAD.on()!==ME.nik){LEAD.start({nik:ME.nik,pin:ME.pin,team:ME.team},r.admin,ME.nik);$('tabs').hidden=!r.dept;view(true)}if(r.dept){$('form').hidden=!S.open;days();mine()}},function(){$('in').disabled=false;say(['Gagal terhubung. Cek internet, lalu coba lagi.'])})}
-function logout(){document.body.className='';token++;ME=null;pinClose();wClear();LEAD.stop();$('tabs').hidden=true;$('rules').hidden=false;$('leaderView').hidden=true;$('staffView').hidden=false;info={taken:{},mine:[]};picked=[];say([]);$('in').disabled=false;$('form').hidden=$('mineBox').hidden=$('me').hidden=true;$('who').hidden=!S;$('spin').value='';$('reason').value='';kind={}}
+function logout(){document.body.className='';token++;ME=null;pinClose();wClear();LEAD.stop();$('tabs').hidden=true;$('rules').hidden=false;$('leaderView').hidden=true;$('staffView').hidden=false;info={taken:{},mine:[]};dpMine();picked=[];say([]);$('in').disabled=false;$('form').hidden=$('mineBox').hidden=$('me').hidden=true;$('who').hidden=!S;$('spin').value='';$('reason').value='';kind={}}
 function cancelBtn(m){var b=el('button','Batalkan','del'),t=0;b.type='button';b.setAttribute('aria-label','Batalkan request '+hari(m.date));b.onclick=function(){if(!t){b.textContent='Yakin batalkan?';t=setTimeout(function(){t=0;b.textContent='Batalkan'},5000);return}
 clearTimeout(t);t=0;b.disabled=true;b.textContent='Membatalkan...';run('cancelRequest',[ME,{date:m.date,type:m.type}],function(r){if(r.error){b.disabled=false;b.textContent='Batalkan';return say([r.error])}say(['Request '+hari(m.date)+' sudah dibatalkan.']);load()},function(){b.disabled=false;b.textContent='Batalkan';say(['Gagal terhubung. Cek internet, lalu coba lagi.'])})};return b}
-function mine(){var u=$('mine');u.textContent='';if(!info.mine.length)u.appendChild(el('li','Belum ada request.'));
+// The person's own DP, split by the year it was earned. Ones that run out within 35 days stand out.
+function dpMine(){var b=$('dpMine'),q=info.dp;b.textContent='';b.hidden=!q||!info.dept;if(b.hidden)return;
+if(q.daily){b.appendChild(el('h2','DP kamu'));b.appendChild(el('p','Daily worker tidak dapat DP.','count'));return}
+b.appendChild(el('h2','Sisa DP kamu: '+q.list.length));if(!q.list.length){b.appendChild(el('p','Belum ada DP yang bisa dipakai.','count'));return}
+['2026','2027'].forEach(function(y){var a=q.list.filter(function(x){return x.on.slice(0,4)===y}),h=el('p','DP '+y+': '+a.length);h.style.cssText='margin:10px 0 2px;font-weight:600';b.appendChild(h);
+a.forEach(function(x){var soon=x.until<=add(info.today,35);b.appendChild(el('div','Kerja PH '+tgl(x.on)+' '+y+', berlaku sampai '+tgl(x.until)+' '+x.until.slice(0,4)+(soon?' (segera hangus)':''),soon?'alert':'count'))})});
+b.appendChild(el('p','Mau pakai? Pilih tanggal, lalu pilih jenis request DP.','count'))}
+function mine(){dpMine();var u=$('mine');u.textContent='';if(!info.mine.length)u.appendChild(el('li','Belum ada request.'));
 info.mine.forEach(function(m){var li=el('li',hari(m.date)+': '+(m.swap?(m.invited?m.swap+' mau tukar shift dengan kamu':'tukar shift dengan '+m.swap):m.type+(m.code&&m.code.replace('/R','')!==m.type?' (dicatat '+m.code+')':''))+' ');li.appendChild(el('b',m.status,m.status.split(' ')[0]));if(m.note)li.appendChild(el('div','Note: '+m.note));if(S.open&&m.status==='PENDING'&&!m.invited)li.appendChild(cancelBtn(m));u.appendChild(li)});$('mineBox').hidden=false}
 function days(){same();var b=$('days'),q=S.quota[info.dept],y=+mon.slice(0,4),m=+mon.slice(5)-1;b.textContent='';$('week').textContent=BULAN[m]+' '+y;
 $('prev').disabled=mon<=low();$('next').disabled=mon>='2027-12';
