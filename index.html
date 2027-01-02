@@ -273,7 +273,7 @@ function dpMine(){var b=$('dpMine'),q=info.dp;b.textContent='';b.hidden=!q||!inf
 if(q.daily){b.appendChild(el('h2','DP kamu'));b.appendChild(el('p','Daily worker tidak dapat DP.','count'));return}
 b.appendChild(el('h2','Sisa DP kamu: '+q.list.length));if(!q.list.length){b.appendChild(el('p','Belum ada DP yang bisa dipakai.','count'));return}
 ['2026','2027'].forEach(function(y){var a=q.list.filter(function(x){return x.on.slice(0,4)===y}),h=el('p','DP '+y+': '+a.length);h.style.cssText='margin:10px 0 2px;font-weight:600';b.appendChild(h);
-a.forEach(function(x){var soon=x.until<=add(info.today,35);b.appendChild(el('div','Kerja PH '+tgl(x.on)+' '+y+', berlaku sampai '+tgl(x.until)+' '+x.until.slice(0,4)+(soon?' (segera hangus)':''),soon?'alert':'count'))})});
+a.forEach(function(x){var soon=x.until<=add(info.today,35);b.appendChild(el('div','DP dari PH '+tgl(x.on)+' '+y+', berlaku sampai '+tgl(x.until)+' '+x.until.slice(0,4)+(soon?' (segera hangus)':''),soon?'alert':'count'))})});
 b.appendChild(el('p','Mau pakai? Pilih tanggal, lalu pilih jenis request DP.','count'))}
 function mine(){dpMine();var u=$('mine');u.textContent='';if(!info.mine.length)u.appendChild(el('li','Belum ada request.'));
 info.mine.forEach(function(m){var li=el('li',hari(m.date)+': '+(m.swap?(m.invited?m.swap+' mau tukar shift dengan kamu':'tukar shift dengan '+m.swap):m.type+(m.code&&m.code.replace('/R','')!==m.type?' (dicatat '+m.code+')':''))+' ');li.appendChild(el('b',m.status,m.status.split(' ')[0]));if(m.note)li.appendChild(el('div','Note: '+m.note));if(S.open&&m.status==='PENDING'&&!m.invited)li.appendChild(cancelBtn(m));u.appendChild(li)});$('mineBox').hidden=false}
